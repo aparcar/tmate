@@ -354,6 +354,30 @@ void tmate_write_fin(void)
 	pack(int, TMATE_OUT_FIN);
 }
 
+void tmate_forward_opened(int forward_id, int status)
+{
+	pack(array, 3);
+	pack(int, TMATE_OUT_FORWARD_OPENED);
+	pack(int, forward_id);
+	pack(int, status);
+}
+
+void tmate_forward_data(int forward_id, const char *data, size_t len)
+{
+	pack(array, 3);
+	pack(int, TMATE_OUT_FORWARD_DATA);
+	pack(int, forward_id);
+	pack(str, len);
+	pack(str_body, data, len);
+}
+
+void tmate_forward_close(int forward_id)
+{
+	pack(array, 2);
+	pack(int, TMATE_OUT_FORWARD_CLOSE);
+	pack(int, forward_id);
+}
+
 static void do_snapshot_grid(struct grid *grid, unsigned int max_history_lines)
 {
 	struct grid_line *line;

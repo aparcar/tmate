@@ -7,7 +7,7 @@ CLEANFILES = tmate.1.mdoc tmate.1.man
 # Distribution tarball options.
 EXTRA_DIST = \
 	CHANGES FAQ README TODO COPYING example_tmux.conf compat/*.[ch] \
-	array.h compat.h tmux.h osdep-*.c xmalloc.h mdoc2man.awk tmate.1
+	array.h compat.h tmux.h tmate-tunnel.h osdep-*.c xmalloc.h mdoc2man.awk tmate.1
 dist-hook:
 	make clean
 	grep "^#found_debug=" configure
@@ -182,6 +182,7 @@ dist_tmate_SOURCES = \
 	tmate-msg.c \
 	tmate-msgpack.c \
 	tmate-session.c \
+	tmate-tunnel.c \
 	tmux.c \
 	tty-acs.c \
 	tty-keys.c \

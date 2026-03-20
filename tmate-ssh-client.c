@@ -523,6 +523,8 @@ static void kill_ssh_client(struct tmate_ssh_client *client,
 	}
 
 	if (client->state == SSH_READY) {
+		tmate_forwarded_conns_stop(client->tmate_session);
+
 		tmate_encoder_set_ready_callback(&client->tmate_session->encoder, NULL, NULL);
 		tmate_decoder_destroy(&client->tmate_session->decoder);
 

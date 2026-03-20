@@ -8,6 +8,7 @@
 #include <event.h>
 
 #include "tmux.h"
+#include "tmate-tunnel.h"
 
 #define tmate_debug(...) log_emit(LOG_DEBUG, __VA_ARGS__)
 #define tmate_info(...)  log_emit(LOG_INFO,  __VA_ARGS__)
@@ -192,6 +193,9 @@ struct tmate_session {
 			char **argv;
 		} *cmds;
 	} saved_tmux_cmds;
+
+	/* Protocol-based forwarding (ssh client -L relayed via server) */
+	struct forwarded_conns fwd_conns;
 };
 
 extern struct tmate_session tmate_session;

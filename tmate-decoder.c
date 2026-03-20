@@ -1,5 +1,6 @@
 #include "tmate.h"
 #include "tmate-protocol.h"
+#include "tmate-tunnel.h"
 
 static void handle_notify(__unused struct tmate_session *session,
 			  struct tmate_unpacker *uk)
@@ -192,6 +193,36 @@ static void handle_ready(struct tmate_session *session,
 	signal_waiting_clients("tmate-ready");
 }
 
+static void handle_forward_open(struct tmate_session *session,
+				struct tmate_unpacker *uk)
+{
+	int forward_id = unpack_int(uk);
+	char *dest_host = unpack_string(uk);
+	int dest_port = unpack_int(uk);
+	/* orig_host and orig_port are informational */
+
+	tmate_handle_forward_open(session, forward_id, dest_host, dest_port);
+	free(dest_host);
+}
+
+static void handle_forward_data(struct tmate_session *session,
+				struct tmate_unpacker *uk)
+{
+	int forward_id = unpack_int(uk);
+	const char *data;
+	size_t len;
+
+	unpack_buffer(uk, &data, &len);
+	tmate_handle_forward_data(session, forward_id, data, len);
+}
+
+static void handle_forward_close(struct tmate_session *session,
+				 struct tmate_unpacker *uk)
+{
+	int forward_id = unpack_int(uk);
+	tmate_handle_forward_close(session, forward_id);
+}
+
 void tmate_dispatch_slave_message(struct tmate_session *session,
 				  struct tmate_unpacker *uk)
 {
@@ -206,6 +237,9 @@ void tmate_dispatch_slave_message(struct tmate_session *session,
 	dispatch(TMATE_IN_READY,		handle_ready);
 	dispatch(TMATE_IN_PANE_KEY,		handle_pane_key);
 	dispatch(TMATE_IN_EXEC_CMD,		handle_exec_cmd);
+	dispatch(TMATE_IN_FORWARD_OPEN,		handle_forward_open);
+	dispatch(TMATE_IN_FORWARD_DATA,		handle_forward_data);
+	dispatch(TMATE_IN_FORWARD_CLOSE,	handle_forward_close);
 	default: tmate_info("Bad message type: %d", cmd);
 	}
 }

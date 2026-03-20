@@ -130,6 +130,7 @@ static void __tmate_session_init(struct tmate_session *session,
 	session->min_sy = -1;
 
 	TAILQ_INIT(&session->clients);
+	TAILQ_INIT(&session->fwd_conns);
 }
 
 void tmate_session_init(struct event_base *base)

@@ -57,6 +57,9 @@ enum tmate_daemon_out_msg_types {
 	TMATE_OUT_SNAPSHOT,
 	TMATE_OUT_EXEC_CMD,
 	TMATE_OUT_UNAME,
+	TMATE_OUT_FORWARD_OPENED,
+	TMATE_OUT_FORWARD_DATA,
+	TMATE_OUT_FORWARD_CLOSE,
 };
 
 /*
@@ -91,6 +94,9 @@ enum tmate_daemon_in_msg_types {
 	TMATE_IN_READY,
 	TMATE_IN_PANE_KEY,
 	TMATE_IN_EXEC_CMD,
+	TMATE_IN_FORWARD_OPEN,
+	TMATE_IN_FORWARD_DATA,
+	TMATE_IN_FORWARD_CLOSE,
 };
 
 /*
@@ -102,6 +108,16 @@ enum tmate_daemon_in_msg_types {
 [TMATE_IN_READY]
 [TMATE_IN_PANE_KEY, int: pane_id, uint64 keycode] // pane_id == -1: active pane
 [TMATE_IN_EXEC_CMD, int: client_id, ...string: args]
+
+Port forwarding (server relays SSH client's -L/-R/-D requests to host):
+[TMATE_IN_FORWARD_OPEN, int: forward_id, string: dest_host, int: dest_port,
+                         string: orig_host, int: orig_port]
+[TMATE_IN_FORWARD_DATA, int: forward_id, binary: data]
+[TMATE_IN_FORWARD_CLOSE, int: forward_id]
+
+[TMATE_OUT_FORWARD_OPENED, int: forward_id, int: status] // status: 0=ok, 1=error
+[TMATE_OUT_FORWARD_DATA, int: forward_id, binary: data]
+[TMATE_OUT_FORWARD_CLOSE, int: forward_id]
 */
 
 #endif
